@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.jsx --bundle --minify --outdir=dist --loader:.woff2=file",
+    "build": "esbuild src/main.jsx --bundle --minify --outdir=dist --loader:.woff2=file --define:STATIC_SITE=false",
+    "build:pages": "esbuild src/main.jsx --bundle --minify --outdir=. --loader:.woff2=dataurl --define:STATIC_SITE=true",
     "start": "npm run build && node --experimental-sqlite server.js",
     "test": "node --experimental-sqlite --test"
   },

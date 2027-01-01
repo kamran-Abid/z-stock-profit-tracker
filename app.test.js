@@ -2,12 +2,29 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
-import {mkdtempSync, rmSync} from 'node:fs'
+import {mkdtempSync, rmSync, readFileSync} from 'node:fs'
+import {build} from 'esbuild'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {initial,calculate} from './src/model.js'
 
 const trade={...initial,name:'Test',quantity:'200000',buy:'4.30',exit:'4.60'}
+test('Pages serves current assets from the project subdirectory', async()=>{
+  const html=readFileSync('index.html','utf8')
+  const base=new URL('https://example.org/z-stock-profit-tracker/')
+  const urls=Array.from(html.matchAll(/(?:src|href)="([^"]+)"/g),m=>new URL(m[1],base))
+  assert.ok(urls.some(url=>url.href.startsWith('data:image/svg+xml')))
+  const {outputFiles}=await build({
+    entryPoints:['src/main.jsx'],bundle:true,minify:true,outdir:'.',write:false,
+    loader:{'.woff2':'dataurl'},define:{STATIC_SITE:'true'}
+  })
+  for(const file of outputFiles){
+    const name=file.path.split(/[\\/]/).pop()
+    assert.ok(urls.some(url=>url.href===base.href+name))
+    const actual=readFileSync(file.path,'utf8').replaceAll('\r\n','\n')
+    assert.ok(actual===file.text, 'Run npm run build:pages to update '+name)
+  }
+})
 test('original commission and tax calculation',()=>{
   const result=calculate(trade)
   assert.equal(result.actualBuy,199000)

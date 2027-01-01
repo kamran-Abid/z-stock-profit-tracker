@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {Pencil, Trash2} from 'lucide-react'
 import {Calculator, Bookmark, Database, RotateCcw, SlidersHorizontal, ChevronDown, ArrowRight, TrendingUp, Check, ChartNoAxesCombined, Info} from 'lucide-react'
 import {initial, calculate, values} from './model'
+import {browserEntries} from './browserStorage'
 import './style.css'
 
 const money = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
@@ -60,10 +61,11 @@ function App(){
   const busy=['loading','saving','deleting'].includes(status)
 
   useEffect(()=>{
-    fetch(endpoint).then(res=>{
+    const request=STATIC_SITE ? browserEntries('GET') : fetch(endpoint).then(res=>{
       if(!res.ok) throw Error()
       return res.json()
-    }).then(items=>{
+    })
+    request.then(items=>{
       setEntries(items)
       if(items.length) load(items[0])
       setStatus('ready')
@@ -83,6 +85,7 @@ function App(){
     setSaved(false)
   }
   async function changeEntry(method,entry){
+    if(STATIC_SITE) return browserEntries(method,entry,d)
     const headers={'Content-Type':'application/json'}
     if(entry) headers['If-Match']=entry.saved
     const res=await fetch(entry ? endpoint+'/'+entry.id : endpoint,{
@@ -136,13 +139,14 @@ function App(){
         <button disabled={busy} aria-pressed={!history} onClick={()=>setHistory(false)}><Calculator/>Calculator</button>
         <button disabled={busy} aria-pressed={history} onClick={()=>setHistory(true)}><Bookmark/>Saved <small>{entries.length}</small></button>
       </nav>
-      <div className="local"><Database/>{status==='offline'||status==='error'?'Storage unavailable':status==='loading'?'Connecting…':'Local SQLite'}</div>
+      <div className="local"><Database/>{status==='offline'?'Storage unavailable':status==='loading'?'Connecting…':STATIC_SITE?'This browser':'Local SQLite'}</div>
     </div></header>
     <main className="wrap">
       <h1>{history?'Saved calculations':'Stock profit calculator'}</h1>
       <p>{history?'Open a calculation to save a copy, or choose Edit to update it.':'Estimate your net profit, return and break-even price.'}</p>
       {status==='offline' && <p role="alert">Could not load saved calculations. Reload to retry.</p>}
       {error && <p role="alert">{error}</p>}
+      {STATIC_SITE && history && <p>Saved only in this browser. Clearing site data removes these calculations.</p>}
       {history ? <section className="panel history">
         {!entries.length && <div className="empty"><Bookmark/><h2>No saved calculations yet</h2><button onClick={()=>setHistory(false)}>Open calculator <ArrowRight/></button></div>}
         {entries.map(item=>{

@@ -4,7 +4,13 @@ Estimate stock profit, loss, and break-even prices with adjustable commissions, 
 
 Enter a target sell price or a percentage change to see what you would receive after deductions. For example, you can save a 10% price increase, try a 5% decrease on the same investment, and keep both estimates for comparison. You supply the prices manually. The app runs on your computer without a market data feed or brokerage account.
 
-## Getting started
+## GitHub Pages
+
+[Open the live calculator](https://kamran-abid.github.io/z-stock-profit-tracker/). The hosted version stores saved scenarios in the current browser's IndexedDB. It has no connection to your desktop SQLite file and does not sync between devices. Clearing site data removes browser history for this app.
+
+GitHub Pages serves the root of `main`. After changing the frontend, run `npm run build:pages` and commit the generated `main.js` and `main.css` with the source changes. The stylesheet includes the [Inter font](Inter-LICENSE.txt). The separate local build in `dist/` uses the Node API and stays out of Git.
+
+## Getting started locally
 
 Use Node.js with the built-in `node:sqlite` module and npm. The project has been tested with Node.js 22.9.0. The npm scripts enable SQLite with `--experimental-sqlite`, so you may see an experimental feature warning.
 
