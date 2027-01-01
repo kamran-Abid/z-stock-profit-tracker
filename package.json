@@ -1,0 +1,17 @@
+{
+  "name": "z-stock-profit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.jsx --bundle --minify --outdir=dist --loader:.woff2=file",
+    "start": "npm run build && node --experimental-sqlite server.js",
+    "test": "node --experimental-sqlite --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "esbuild": "^0.25.12",
+    "lucide-react": "^0.468.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
